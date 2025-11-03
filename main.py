@@ -1,32 +1,14 @@
-import discord
-import requests
-import random
+import discord, requests, random
 from discord.ext import commands
 
-xd = commands.Bot(command_prefix="!", intents=discord.Intents.default())
+bot = commands.Bot(command_prefix="!", intents=discord.Intents.default())
+bot.intents.message_content = True
 
-@xd.event
-async def on_ready():
-    print(f"Discord bot connected as user: {xd.user}!")
-
-@xd.command()
+@bot.command()
 async def seal(ctx):
-    urls = [
-        "https://meme-api.com/gimme/seals",
-        "https://meme-api.com/gimme/SeaPuppy"
-    ]
-    api = random.choice(urls)
     try:
-        r = requests.get(api, timeout=10)
-        if r.status_code == 200:
-            data = r.json()
-            if "url" in data:
-                await ctx.send(data["url"])
-            else:
-                await ctx.send("https://upload.wikimedia.org/wikipedia/commons/6/6f/Harbor_Seal_Phoca_vitulina.jpg")
-        else:
-            await ctx.send("https://upload.wikimedia.org/wikipedia/commons/6/6f/Harbor_Seal_Phoca_vitulina.jpg")
-    except:
-        await ctx.send("https://upload.wikimedia.org/wikipedia/commons/6/6f/Harbor_Seal_Phoca_vitulina.jpg")
+        files = [f["download_url"] for f in requests.get("https://api.github.com/repos/blowdryers/seal-image-bot/contents/seals").json() if f["type"]=="file"]
+        await ctx.send(random.choice(files) if files else "Nothing found? GitHub might be down.")
+    except: await ctx.send("Nothing found? Github might be down.")
 
-xd.run("enter your token here!!")
+bot.run("put your bot token here!!")
