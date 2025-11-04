@@ -1,14 +1,25 @@
 import discord, requests, random
 from discord.ext import commands
 
-bot = commands.Bot(command_prefix="!", intents=discord.Intents.default())
-bot.intents.message_content = True
+bot = commands.Bot("!", intents=discord.Intents.all())
+# you need to remove this and put bot.run("bot token") at the bottom of this script 
+bottokenlalalla = open(r"F:\seal-bot\token.txt").read().strip()
+# ---------------------
+
+# remove this or it wont work!!!
+serveridddd = int(open(r"F:\seal-bot\server-id.txt").read().strip()) 
+# ---------------------
+
+@bot.event
+async def on_guild_join(g): 
+    if g.id != serveridddd: await g.leave()
 
 @bot.command()
 async def seal(ctx):
+    if not ctx.guild or ctx.guild.id != serveridddd: return
     try:
-        files = [f["download_url"] for f in requests.get("https://api.github.com/repos/blowdryers/seal-image-bot/contents/seals").json() if f["type"]=="file"]
-        await ctx.send(random.choice(files) if files else "Nothing found? GitHub might be down.")
-    except: await ctx.send("Nothing found? Github might be down.")
+        data = requests.get("https://api.github.com/repos/blowdryers/seal-image-bot/contents/seals").json()
+        await ctx.send(random.choice([f["download_url"] for f in data if f["type"]=="file"]))
+    except: pass
 
-bot.run("put your bot token here!!")
+bot.run(bottokenlalalla)
